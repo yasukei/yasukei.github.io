@@ -303,7 +303,14 @@ function keyboard(event: KeyboardEvent) {
 
 <template>
   <section class="capture-tool">
-    <p>映像はブラウザ内だけで処理し、サーバーへ送信しません。音声は取得しません。</p>
+    <p>映像はブラウザ内で処理します。映像やランドマークは送信せず、音声は取得しません。</p>
+    <p class="hint">
+      推定モデルは Google Cloud Storage、WASM は jsDelivr から取得します。
+      MediaPipe は推定器の種類、OS、ライブラリのバージョン、処理時間などの利用状況メトリクスを Google（odml.pa.googleapis.com）へ送信します。
+      推定中は定期的に送信し、推定器を終了するときにも送信します。送信を無効にする設定はありません。
+      <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google のプライバシーポリシー</a> ·
+      <a href="https://goo.gle/mediapipe-privacy" target="_blank" rel="noopener">MediaPipe Privacy Notice</a>
+    </p>
     <div class="actions">
       <button :disabled="!supported || active || pending" @click="start">{{ pending ? '共有を選択中…' : '画面共有を開始' }}</button>
       <button :disabled="!active" @click="stop(); message = '画面共有を停止しました。'">共有を停止</button>
@@ -350,7 +357,7 @@ function keyboard(event: KeyboardEvent) {
     </div>
     <p v-if="active">共有映像 {{ size.width }} × {{ size.height }} px ／ 枠 x={{ Math.round(crop.x) }}, y={{ Math.round(crop.y) }}, {{ Math.round(crop.width) }} × {{ Math.round(crop.height) }} px ／ 描画 {{ fps }} FPS <span v-if="poseEnabled">／ ポーズ推定 {{ poseFps }} FPS</span></p>
     <p class="hint">枠と右下のハンドルは、フォーカス後に矢印キーでも操作できます（Shift で10px）。FPS は切り出した映像の描画頻度です。</p>
-    <p class="hint">Pose は全身 33 点、Face は顔 478 点の輪郭・目・口、Hand は片手 21 点を表示します。モデル・WASM は外部 CDN から取得しますが、映像は送信しません。</p>
+    <p class="hint">Pose は全身 33 点、Face は顔 478 点の輪郭・目・口、Hand は片手 21 点を表示します。</p>
     <p class="hint">MediaPipe（Apache License 2.0）を使用しています。
       <a :href="withBase('/licenses/mediapipe-LICENSE.txt')" target="_blank" rel="noopener">ライセンス</a>
       · <a href="https://github.com/google-ai-edge/mediapipe" target="_blank" rel="noopener">MediaPipe</a>
