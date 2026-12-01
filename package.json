@@ -35,25 +35,25 @@
     "@playwright/test": "^1.65.1",
     "@types/node": "^26.6.6",
     "@types/three": "^0.187.0",
-    "@vitejs/plugin-vue": "^6.0.10",
+    "@vitejs/plugin-vue": "^6.0.11",
     "@vitest/browser": "^5.1.1",
     "@vitest/browser-playwright": "^5.0.3",
-    "@vue/test-utils": "^2.5.1",
+    "@vue/test-utils": "^2.6.0",
     "happy-dom": "^21.0.4",
     "playwright": "^1.65.1",
     "typescript": "^5.9.3",
     "vitepress": "^1.0.0",
     "vitest": "^5.0.3",
-    "vue": "^3.5.44",
+    "vue": "^3.5.46",
     "vue-tsc": "^3.3.14"
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "^0.10.32",
     "@pixiv/three-vrm": "^3.5.5",
     "fflate": "^0.8.3",
-    "marked": "^18.1.2",
+    "marked": "^18.2.1",
     "pdf-lib": "^1.17.1",
-    "pdfjs-dist": "^6.4.299",
+    "pdfjs-dist": "^6.5.438",
     "three": "^0.187.0"
   }
 }
