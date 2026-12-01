@@ -104,10 +104,16 @@ own status/FPS, GPU-to-CPU initialization fallback and retry. OFF releases its m
 External
 model resources are blocked; use a self-contained VRM. Orbit/zoom and pose/view resets
 are available. Files stay local; use models according to their individual terms.
-Inference runs locally; captured images are never uploaded. WASM matching the
-installed `@mediapipe/tasks-vision` version is loaded from jsDelivr and the model
-from Google Cloud Storage. GPU initialization falls back to CPU. Inference input is limited
-to a longest edge of 640 px while the displayed crop keeps its source resolution.
+Inference runs locally. Captured video and landmarks stay in the browser. WASM
+matching the installed `@mediapipe/tasks-vision` version is loaded from jsDelivr,
+and inference models are loaded from Google Cloud Storage. MediaPipe sends usage
+metrics such as estimator type, operating system, library version, and processing
+times to Google at `odml.pa.googleapis.com` periodically during tracking and when
+an estimator closes. There is no setting to disable these metrics.
+[Google Privacy Policy](https://policies.google.com/privacy) · [MediaPipe Privacy Notice](https://goo.gle/mediapipe-privacy)
+
+GPU initialization falls back to CPU. Inference input is limited to a longest
+edge of 640 px while the displayed crop keeps its source resolution.
 
 This tool uses [MediaPipe](https://github.com/google-ai-edge/mediapipe)
 under the [Apache License 2.0](docs/public/licenses/mediapipe-LICENSE.txt).
