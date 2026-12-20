@@ -1,0 +1,9 @@
+node_modules
+
+/dist
+docs/.vitepress/cache
+
+.vitest
+
+test-results
+playwright-report

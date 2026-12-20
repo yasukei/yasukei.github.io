@@ -1,0 +1,108 @@
+name: CI/CD
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+# Nothing by default; each job asks for what it needs, so the write access
+# Pages deployment takes is held only by the job that deploys.
+permissions: {}
+
+jobs:
+  # Build job
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read # configure-pages reads the site's settings
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # Not needed if lastUpdated is not enabled
+          persist-credentials: false
+      # A change that touches nothing but docs/notes/ cannot affect what the
+      # browser and E2E tests exercise (the tools' pages), so those slow steps
+      # are skipped for it. Links and markup in the notes are still checked by
+      # the unit tests and the build. Anything else in the change, or a diff
+      # that cannot be worked out, runs everything.
+      - name: Detect notes-only change
+        id: changes
+        env:
+          BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          notes_only=false
+          if files=$(git diff --name-only --no-renames "$BASE_SHA" HEAD 2>/dev/null) && [ -n "$files" ]; then
+            if ! grep -qv '^docs/notes/' <<< "$files"; then
+              notes_only=true
+            fi
+          fi
+          echo "Changed files:"
+          echo "${files:-(unknown)}"
+          echo "notes_only=$notes_only" | tee -a "$GITHUB_OUTPUT"
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          cache: 'npm'
+      - name: Install dependencies
+        run: npm ci
+      - name: Type check
+        run: npm run typecheck
+      # Needs no browsers, so it runs before the install and fails fast.
+      - name: Unit test
+        run: npm run test:unit
+      - name: Install Playwright browsers
+        if: ${{ steps.changes.outputs.notes_only != 'true' }}
+        run: npx playwright install --with-deps
+      - name: Browser test
+        if: ${{ steps.changes.outputs.notes_only != 'true' }}
+        run: npm run test:browser
+      - name: Build with VitePress
+        run: npm run build
+      # Serves the dist/ built above, so the site is built only once.
+      - name: E2E test
+        if: ${{ steps.changes.outputs.notes_only != 'true' }}
+        run: npx playwright test
+      # A failure that only happens on the runner can be looked into only
+      # through what it left behind: the trace, screenshot and error context
+      # of each failed test.
+      - name: Upload E2E test results
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-test-results
+          path: test-results/
+          retention-days: 7
+          if-no-files-found: ignore
+      - name: Setup Pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: dist
+
+  # Deployment job
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    needs: build
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push'
+    permissions:
+      pages: write
+      id-token: write # deploy-pages proves the run's identity with an OIDC token
+    # Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
+    # However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
+    # Set on this job rather than the workflow, so a pull request's build can
+    # neither hold up a deployment nor replace one waiting in the queue.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
