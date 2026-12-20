@@ -1,6 +1,7 @@
 # Checks for updates once a month and opens pull requests for them.
-# - Minor and patch updates come as one pull request per ecosystem; a major
-#   comes on its own, so a breaking change can be looked at by itself.
+# - Minor and patch updates come as one pull request per ecosystem, so a month
+#   brings one for the actions and one for npm. A major comes on its own, so a
+#   breaking change can be looked at by itself.
 # - A version less than 7 days old is not proposed, to stay clear of a release
 #   that gets pulled or replaced right after publishing. Security updates do
 #   not wait.
@@ -36,19 +37,16 @@ updates:
       # cicd.yml; it moves when that does, by hand.
       - dependency-name: "@types/node"
         update-types: [version-update:semver-major]
-    # An update that fits more than one group goes to the one Dependabot judges
-    # most specific, not the first listed. A name written out beats a group with
-    # only update-types, but that group beats a wildcard, so "@vitest/*" lost
-    # @vitest/browser to npm-minor-patch. Excluding the families from
-    # npm-minor-patch leaves each of them a single group to go to.
     groups:
       # These are released in lockstep and require each other's exact version,
       # so a major split across separate pull requests would fail npm ci in
-      # every one of them.
+      # every one of them. Their minor and patch updates already travel
+      # together in npm-minor-patch, so these groups take majors only.
       vitest:
         patterns: ["vitest", "@vitest/*"]
+        update-types: [major]
       playwright:
         patterns: ["playwright", "@playwright/test"]
+        update-types: [major]
       npm-minor-patch:
         update-types: [minor, patch]
-        exclude-patterns: ["vitest", "@vitest/*", "playwright", "@playwright/test"]
