@@ -32,10 +32,10 @@
     "node": ">=26"
   },
   "devDependencies": {
-    "@playwright/test": "^1.66.0",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
-    "@types/three": "^0.187.0",
-    "@vitejs/plugin-vue": "^6.1.1",
+    "@types/three": "^0.188.0",
+    "@vitejs/plugin-vue": "^6.1.2",
     "@vitest/browser": "^5.1.2",
     "@vitest/browser-playwright": "^5.0.3",
     "@vue/test-utils": "^2.6.0",
@@ -44,16 +44,16 @@
     "typescript": "^5.9.3",
     "vitepress": "^1.0.0",
     "vitest": "^5.0.3",
-    "vue": "^3.5.47",
-    "vue-tsc": "^3.4.1"
+    "vue": "^3.5.48",
+    "vue-tsc": "^3.4.4"
   },
   "dependencies": {
-    "@mediapipe/tasks-vision": "^1.4.0",
-    "@pixiv/three-vrm": "^3.6.1",
+    "@mediapipe/tasks-vision": "^1.5.0",
+    "@pixiv/three-vrm": "^3.7.0",
     "fflate": "^0.8.4",
-    "marked": "^18.4.1",
+    "marked": "^18.4.4",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.5.438",
-    "three": "^0.187.0"
+    "three": "^0.188.0"
   }
 }
